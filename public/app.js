@@ -220,7 +220,7 @@ function cleanButtonUrlCandidate(raw) {
 
 function cleanImageButtonAssetUrl(raw) {
   const url = cleanUrl(raw);
-  const image = url.match(/^https:\/\/image-gallery-s3(?:-[a-z0-9-]+)?\.mindbox\.ru\/[^?#\s]+?\.png/iu);
+  const image = url.match(/^https:\/\/(?:image-gallery-s3(?:-[a-z0-9-]+)?\.mindbox\.ru|image-gallery\.maestra-static\.io)\/[^?#\s]+?\.png/iu);
   return image ? image[0] : url;
 }
 
@@ -229,12 +229,12 @@ function cleanMatchedUrl(raw) {
 }
 
 function isImageGalleryUrl(url) {
-  return /^https:\/\/image-gallery-s3(?:-[a-z0-9-]+)?\.mindbox\.ru\//iu.test(cleanImageButtonAssetUrl(url));
+  return /^https:\/\/(?:image-gallery-s3(?:-[a-z0-9-]+)?\.mindbox\.ru|image-gallery\.maestra-static\.io)\//iu.test(cleanImageButtonAssetUrl(url));
 }
 
 function spacedImageGalleryUrlMatches(value) {
   const text = stripTagsWithSpaces(value).replace(/&amp;/g, "&");
-  const pattern = /https?\s*:\s*\/\s*\/\s*image\s*-\s*gallery\s*-\s*s\s*3(?:\s*-\s*[a-z0-9]+)*\s*\.\s*mindbox\s*\.\s*ru\s*\/[a-z0-9\s.-]+?p\s*n\s*g/giu;
+  const pattern = /https?\s*:\s*\/\s*\/\s*image\s*-\s*gallery\s*(?:-\s*s\s*3(?:\s*-\s*[a-z0-9]+)*\s*\.\s*mindbox\s*\.\s*ru|\.\s*maestra\s*-\s*static\s*\.\s*io)\s*\/[a-z0-9\s.-]+?p\s*n\s*g/giu;
 
   return [...text.matchAll(pattern)]
     .map((match) => ({ raw: match[0], url: cleanImageButtonAssetUrl(match[0]) }))
@@ -942,7 +942,7 @@ function stripImageGalleryUrlsFromText(value) {
   });
 
   return text
-    .replace(/\s*\(?\s*https?:\/\/image-gallery-s3(?:-[a-z0-9-]+)?\.mindbox\.ru\/[^\s)\]]+\s*\)?/giu, " ")
+    .replace(/\s*\(?\s*https?:\/\/(?:image-gallery-s3(?:-[a-z0-9-]+)?\.mindbox\.ru|image-gallery\.maestra-static\.io)\/[^\s)\]]+\s*\)?/giu, " ")
     .replace(/\s*\(?\s*https?:?\/{0,2}\s*$/iu, "")
     .replace(/\[\s*\]/g, "")
     .replace(/\s+/g, " ")
