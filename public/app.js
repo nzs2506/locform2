@@ -700,7 +700,7 @@ function plainOutputText(value) {
 }
 
 function normalizeInputText(value) {
-  const siteWords = "(?:both\\s*versions|bothversions|обе\\s*версии|old\\s*site|oldsite|old\\s*version|oldversion|старый\\s*сайт|redesign\\s*site|redesignsite|redesign|new\\s*site|newsite|new\\s*version|newversion|редизайн|новый\\s*сайт)";
+  const siteWords = "(?:both\\s*versions|bothversions|both\\s*sites?|bothsites?|обе\\s*версии|old\\s*site|oldsite|old\\s*version|oldversion|старый\\s*сайт|redesign\\s*site|redesignsite|redesign|new\\s*site|newsite|new\\s*version|newversion|редизайн|новый\\s*сайт)";
   const buttonWords = "(?:Кнопка\\s*зел[её]ная|Зел[её]ная\\s*кнопка|Button\\s*green|Green\\s*button|Кнопка\\s*белая|Белая\\s*кнопка|Button\\s*white|White\\s*button)";
   return normalizeAnnotatedServiceKeys(value)
     .replace(/\r\n?/g, "\n")
@@ -719,7 +719,7 @@ function normalizeInputText(value) {
 function siteMarker(line) {
   const plain = stripTagsWithSpaces(line).toLowerCase();
   const compact = plain.replace(/[\s._-]+/g, "");
-  if (compact === "bothversions" || compact === "обеверсии") return "both";
+  if (["bothversions", "bothsite", "bothsites", "обеверсии"].includes(compact)) return "both";
   if (compact === "oldsite" || compact === "oldversion" || compact === "старыйсайт") return "old";
   if (
     compact === "redesignsite" ||
@@ -738,6 +738,10 @@ function splitSitePrefix(line) {
   const aliases = [
     ["both versions", "both"],
     ["bothversions", "both"],
+    ["both sites", "both"],
+    ["both site", "both"],
+    ["bothsites", "both"],
+    ["bothsite", "both"],
     ["обе версии", "both"],
     ["redesign site", "redesign"],
     ["redesignsite", "redesign"],
@@ -768,7 +772,7 @@ function isButtonLine(line) {
 function splitSitePrefixedButton(line) {
   const plain = stripTagsWithSpaces(line);
   const compact = plain.toLowerCase().replace(/[\s._-]+/g, "");
-  const bothPrefixes = ["bothversions", "обеверсии"];
+  const bothPrefixes = ["bothversions", "bothsites", "bothsite", "обеверсии"];
   const oldPrefixes = ["oldsite", "oldversion", "старыйсайт"];
   const redesignPrefixes = ["redesignsite", "redesign", "newsite", "newversion", "редизайн", "новыйсайт"];
   const marker = bothPrefixes.some((prefix) => compact.startsWith(prefix))
@@ -834,6 +838,7 @@ function splitTrailingSiteMarker(line) {
   const aliases = [
     ["both\\s*versions", "both"],
     ["bothversions", "both"],
+    ["both\\s*sites?", "both"],
     ["обе\\s*версии", "both"],
     ["redesign\\s*site", "redesign"],
     ["redesignsite", "redesign"],
@@ -2742,7 +2747,7 @@ function renderSegments(version, segments, options = {}) {
     rendered.push(html);
   }
 
-  return rendered.join("").replace(/\n{3,}/g, "\n\n").trim();
+  return rendered.join("").replace(/(?:<br>\s*){3,}/giu, "<br><br>\n").replace(/\n{3,}/g, "\n\n").trim();
 }
 
 function renderTopicOutput(topic) {
