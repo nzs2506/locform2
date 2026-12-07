@@ -215,7 +215,7 @@ function cleanButtonUrlCandidate(raw) {
     .replace(/\)+$/, "")
     .replace(/\b(https?)\s*:\s*\/\s*\/\s*/iu, "$1://");
   const url = cleanUrl(compact);
-  return /^(?:https?:\/\/|\/)\S+$/iu.test(url) ? url : "";
+  return /^(?:https?:\/\/|\/|\{REDESIGN_APP\}\/)[^\s]+$/iu.test(url) ? url : "";
 }
 
 function cleanImageButtonAssetUrl(raw) {
@@ -626,7 +626,7 @@ function buttonSegmentHasRedesignImage(version, segment, options = {}) {
 function findUrlMatches(value) {
   const text = String(value || "");
   const matches = [];
-  const startRe = /https?:\/\/|\/(?!\/)/giu;
+  const startRe = /https?:\/\/|\{REDESIGN_APP\}\/(?!\/)|\/(?!\/)/giu;
   let startMatch;
 
   while ((startMatch = startRe.exec(text))) {
@@ -1200,12 +1200,12 @@ function normalizeButtonBlocks(value) {
 
   function buildButtonLine(label, rest, nextLine) {
     const cleanRest = stripImageGalleryUrlsFromText(rest);
-    const inlineUrl = cleanRest.match(/^(.+?)\s+\(((?:https?:\/\/|\/)[\s\S]+?)\)?\s*$/iu);
+    const inlineUrl = cleanRest.match(/^(.+?)\s+\(((?:https?:\/\/|\/|\{REDESIGN_APP\}\/)[\s\S]+?)\)?\s*$/iu);
     if (inlineUrl && !isImageGalleryUrl(inlineUrl[2])) {
       return { text: inlineUrl[1].trim(), url: cleanUrl(inlineUrl[2]), consumedNext: false };
     }
 
-    const inlinePlainUrl = cleanRest.match(/^(.+?)\s+((?:https?:\/\/|\/)\S+)\s*$/iu);
+    const inlinePlainUrl = cleanRest.match(/^(.+?)\s+((?:https?:\/\/|\/|\{REDESIGN_APP\}\/)\S+)\s*$/iu);
     if (inlinePlainUrl && !isImageGalleryUrl(inlinePlainUrl[2])) {
       return { text: inlinePlainUrl[1].trim(), url: cleanUrl(inlinePlainUrl[2]), consumedNext: false };
     }
@@ -1466,7 +1466,7 @@ function normalizeButtonBlocks(value) {
 
     if (rest && next < lines.length) {
       const url = stripTags(lines[next]);
-      if (/^\(?((?:https?:\/\/|\/)[^)]+)\)?$/iu.test(url) && !isImageGalleryUrl(url)) {
+      if (/^\(?((?:https?:\/\/|\/|\{REDESIGN_APP\}\/)[^)]+)\)?$/iu.test(url) && !isImageGalleryUrl(url)) {
         out.push(`${label}: ${stripActionUrlsFromText(rest)} (${cleanUrl(url)})`);
         index = next + 1;
         continue;
@@ -2085,7 +2085,7 @@ function parseTextChunk(text) {
 }
 
 function extractSegments(input) {
-  const buttonPattern = /(Кнопка\s*зел[её]ная|Зел[её]ная\s*кнопка|Button\s*green|Green\s*button|Кнопка\s*белая|Белая\s*кнопка|Button\s*white|White\s*button)\s*:\s*([^\n(]+?)\s*\(((?:https?:\/\/|\/)[^)]+)\)/giu;
+  const buttonPattern = /(Кнопка\s*зел[её]ная|Зел[её]ная\s*кнопка|Button\s*green|Green\s*button|Кнопка\s*белая|Белая\s*кнопка|Button\s*white|White\s*button)\s*:\s*([^\n(]+?)\s*\(((?:https?:\/\/|\/|\{REDESIGN_APP\}\/)[^)]+)\)/giu;
   const segments = [];
   let lastIndex = 0;
   let pendingButtons = [];
@@ -2201,7 +2201,7 @@ function htmlPasteToPlainText(html) {
 
   return lines.map(({ text, color }) => {
     if (!color) return text;
-    const hasButtonUrl = /\(((?:https?:\/\/|\/)[^)]+)\)/i.test(text);
+    const hasButtonUrl = /\(((?:https?:\/\/|\/|\{REDESIGN_APP\}\/)[^)]+)\)/i.test(text);
     const hasExplicitButton = /кнопка|button/i.test(text);
     const hasExplicitColor = /зел[её]ная|белая|green|white/i.test(text);
 
@@ -2418,7 +2418,7 @@ function matchingHighlightHint(line, hints) {
 }
 
 function isUrlOnlyLine(line) {
-  return /^(?:https?:\/\/|\/)\S+$/i.test(stripTags(line).replace(/&amp;/g, "&"));
+  return /^(?:https?:\/\/|\/|\{REDESIGN_APP\}\/)\S+$/i.test(stripTags(line).replace(/&amp;/g, "&"));
 }
 
 function buttonMarkerForColor(color) {
@@ -2448,7 +2448,7 @@ function applyDocxHighlightButtonHints(text, hints = []) {
       continue;
     }
 
-    if (/\(((?:https?:\/\/|\/)[^)]+)\)/i.test(line)) {
+    if (/\(((?:https?:\/\/|\/|\{REDESIGN_APP\}\/)[^)]+)\)/i.test(line)) {
       const label = line.replace(/^(?:кнопка|button)\s*:?\s*/iu, "");
       output.push(`${buttonMarkerForColor(hint.color)}: ${label}`);
       continue;
