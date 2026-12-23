@@ -1951,7 +1951,9 @@ function bodyForSite(text, target) {
 function normalizeTextChunk(text) {
   const normalized = trimAfterAgeWarning(stripServiceLines(text)
     .replace(/\r\n?/g, "\n")
+    .replace(/<b>\s*Меж(?:ду)?строчный (?:интервал|пробел)\s*<\/b>/giu, "\n__BRBR__\n")
     .replace(/\s*Меж(?:ду)?строчный (?:интервал|пробел)\s*/giu, "\n__BRBR__\n")
+    .replace(/<b>\s*<\/b>/giu, "")
     .replace(/([:：])((?:<\/[biu]>\s*)+)([-*•])\s+/giu, "$1$2\n$3 ")
     .replace(/([:：])((?:<\/[biu]>\s*)+)(\d+[.)])\s+/giu, "$1$2\n$3 ")
     .replace(/([:：])\s*([-*•])\s+/gu, "$1\n$2 ")
@@ -2538,6 +2540,8 @@ function normalizeDocxHtml(html, highlightHints = [], inlineLinkHints = []) {
     .replace(/<\/p>/gi, "\n")
     .replace(/<p[^>]*>/gi, "")
     .replace(/<(?!\/?(?:b|i|u|a)\b)[^>]+>/gi, "");
+
+  text = text.replace(/<b>\s*<\/b>/giu, "");
 
   text = normalizeAnnotatedServiceKeys(text);
 
