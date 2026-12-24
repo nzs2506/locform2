@@ -1948,12 +1948,21 @@ function bodyForSite(text, target) {
   return out.join("\n");
 }
 
+function removeEmptyInlineTags(value) {
+  let result = String(value || "");
+  let previous;
+  do {
+    previous = result;
+    result = result.replace(/<([biu])>\s*<\/\1>/giu, "");
+  } while (result !== previous);
+  return result;
+}
+
 function normalizeTextChunk(text) {
   const normalized = trimAfterAgeWarning(stripServiceLines(text)
     .replace(/\r\n?/g, "\n")
-    .replace(/<b>\s*Меж(?:ду)?строчный (?:интервал|пробел)\s*<\/b>/giu, "\n__BRBR__\n")
+    .replace(/<([biu])>\s*Меж(?:ду)?строчный (?:интервал|пробел)\s*<\/\1>/giu, "\n__BRBR__\n")
     .replace(/\s*Меж(?:ду)?строчный (?:интервал|пробел)\s*/giu, "\n__BRBR__\n")
-    .replace(/<b>\s*<\/b>/giu, "")
     .replace(/([:：])((?:<\/[biu]>\s*)+)([-*•])\s+/giu, "$1$2\n$3 ")
     .replace(/([:：])((?:<\/[biu]>\s*)+)(\d+[.)])\s+/giu, "$1$2\n$3 ")
     .replace(/([:：])\s*([-*•])\s+/gu, "$1\n$2 ")
@@ -1962,7 +1971,7 @@ function normalizeTextChunk(text) {
     .replace(/\n[ \t]+/g, "\n")
     .trim());
 
-  return ensureAgeWarningBreak(normalized);
+  return ensureAgeWarningBreak(removeEmptyInlineTags(normalized));
 }
 
 function numberedParts(text) {
@@ -2541,7 +2550,7 @@ function normalizeDocxHtml(html, highlightHints = [], inlineLinkHints = []) {
     .replace(/<p[^>]*>/gi, "")
     .replace(/<(?!\/?(?:b|i|u|a)\b)[^>]+>/gi, "");
 
-  text = text.replace(/<b>\s*<\/b>/giu, "");
+  text = removeEmptyInlineTags(text);
 
   text = normalizeAnnotatedServiceKeys(text);
 
