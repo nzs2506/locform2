@@ -1647,7 +1647,7 @@ function ensureAgeWarningBreak(text) {
 
 function isServiceKeyLine(line) {
   const plain = stripTags(line);
-  return /^message\.service(?:\.[a-z0-9_-]+)+(?:\.(?=\s*$))?$/i.test(plain);
+  return /^message\.service(?:\.[a-z0-9_-]*)+$/i.test(plain);
 }
 
 function isDiscardedServiceLabel(line) {
@@ -2589,7 +2589,7 @@ function normalizeDocxHtml(html, highlightHints = [], inlineLinkHints = []) {
 
   text = applyDocxInlineLinkHints(text, inlineLinkHints);
   text = applyDocxHighlightButtonHints(text, highlightHints);
-  text = text.replace(/([^\n])(MB6R|MB3B|PC)\s*\n(?=Неразрывные\s+пробелы)/giu, "$1\n$2\n");
+  text = text.replace(/([^\n])(MB6R|MB3B|PC\s+(?:RUS|ENG|ARG|UZB|AZ))\s*\n(?=Неразрывные\s+пробелы)/giu, "$1\n$2\n");
   text = separateLanguageHeaders(text);
 
   return normalizeInputText(text).trim();
