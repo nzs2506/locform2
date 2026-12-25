@@ -368,6 +368,8 @@ textarea {
   color: #ffffff;
 }
 
+.tab[hidden], .result[hidden] { display: none; }
+
 .result {
   display: none;
   min-height: 0;

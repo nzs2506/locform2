@@ -12,6 +12,8 @@ const outputs = {
   topic: document.querySelector("#topicOutput"),
   compact: document.querySelector("#compactOutput"),
   mobile: document.querySelector("#mobileOutput"),
+  mobOld: document.querySelector("#mobOldOutput"),
+  app: document.querySelector("#appOutput"),
   pc: document.querySelector("#pcOutput"),
   pcMb6r: document.querySelector("#pcMb6rOutput"),
   pcMb3b: document.querySelector("#pcMb3bOutput"),
@@ -676,6 +678,9 @@ function siteMarkerMatchesTarget(marker, target) {
 function siteOutputLabel(marker) {
   if (marker === "old") return "Old version";
   if (marker === "both") return "both versions";
+  if (marker === "byWeb") return "WEB redesign";
+  if (marker === "byMob") return "MOB old";
+  if (marker === "byApp") return "APP";
   return "redesign";
 }
 
@@ -700,7 +705,7 @@ function plainOutputText(value) {
 }
 
 function normalizeInputText(value) {
-  const siteWords = "(?:both\\s*versions|bothversions|both\\s*sites?|bothsites?|обе\\s*версии|old\\s*site|oldsite|old\\s*version|oldversion|старый\\s*сайт|redesign\\s*site|redesignsite|redesign|new\\s*site|newsite|new\\s*version|newversion|редизайн|новый\\s*сайт)";
+  const siteWords = "(?:web\\s*redesign|mob\\s*old|app|both\\s*versions|bothversions|both\\s*sites?|bothsites?|обе\\s*версии|old\\s*site|oldsite|old\\s*version|oldversion|старый\\s*сайт|redesign\\s*site|redesignsite|redesign|new\\s*site|newsite|new\\s*version|newversion|редизайн|новый\\s*сайт)";
   const buttonWords = "(?:Кнопка\\s*зел[её]ная|Зел[её]ная\\s*кнопка|Button\\s*green|Green\\s*button|Кнопка\\s*белая|Белая\\s*кнопка|Button\\s*white|White\\s*button)";
   return normalizeAnnotatedServiceKeys(value)
     .replace(/\r\n?/g, "\n")
@@ -711,7 +716,7 @@ function normalizeInputText(value) {
     .replace(new RegExp(`((?:https?:\\/\\/|\\/)[^\\n\\s]+?)(?=${buttonWords}\\s*:?)`, "giu"), "$1\n")
     .replace(new RegExp(`(${siteWords})(?=\\s*(?:Кнопка|Button|Green\\s*button|White\\s*button|Зел[её]ная\\s*кнопка|Белая\\s*кнопка))`, "giu"), "$1\n")
     .replace(new RegExp(`(\\([^)]+\\))\\s*(${siteWords})`, "giu"), "$1\n$2")
-    .replace(new RegExp(`(https?:\\/\\/[^\\n\\s]+|\\/[^\\n\\s)]+)\\n(?!${siteWords}|${buttonWords}\\s*:?|message\\.service|18\\+)([?&=/#\\w-])`, "giu"), (match, url, next) => (
+    .replace(new RegExp(`(https?:\\/\\/[^\\n\\s]+|\\/[^\\n\\s)]+)\\n(?!${siteWords}|${buttonWords}\\s*:?|MB6R\\b|MB3B\\b|PC\\b|message\\.service|18\\+)([?&=/#\\w-])`, "giu"), (match, url, next) => (
       isImageGalleryUrl(url) ? `${url}\n${next}` : `${url}${next}`
     ));
 }
@@ -719,6 +724,9 @@ function normalizeInputText(value) {
 function siteMarker(line) {
   const plain = stripTagsWithSpaces(line).toLowerCase();
   const compact = plain.replace(/[\s._-]+/g, "");
+  if (compact === "webredesign") return "byWeb";
+  if (compact === "mobold") return "byMob";
+  if (compact === "app") return "byApp";
   if (["bothversions", "bothsite", "bothsites", "обеверсии"].includes(compact)) return "both";
   if (compact === "oldsite" || compact === "oldversion" || compact === "старыйсайт") return "old";
   if (
@@ -736,6 +744,9 @@ function splitSitePrefix(line) {
   const plain = stripTagsWithSpaces(line);
   const lower = plain.toLowerCase();
   const aliases = [
+    ["web redesign", "byWeb"],
+    ["mob old", "byMob"],
+    ["app", "byApp"],
     ["both versions", "both"],
     ["bothversions", "both"],
     ["both sites", "both"],
@@ -757,7 +768,7 @@ function splitSitePrefix(line) {
   ];
 
   for (const [alias, marker] of aliases) {
-    if (lower.startsWith(alias)) {
+    if (lower === alias || (lower.startsWith(alias) && /^[\s:：]/u.test(lower.slice(alias.length)))) {
       return { marker, rest: plain.slice(alias.length).trim() };
     }
   }
@@ -836,6 +847,9 @@ function splitSitePrefixLoose(line) {
 function splitTrailingSiteMarker(line) {
   const plain = stripTagsWithSpaces(line);
   const aliases = [
+    ["web\\s*redesign", "byWeb"],
+    ["mob\\s*old", "byMob"],
+    ["app", "byApp"],
     ["both\\s*versions", "both"],
     ["bothversions", "both"],
     ["both\\s*sites?", "both"],
@@ -1633,7 +1647,7 @@ function ensureAgeWarningBreak(text) {
 
 function isServiceKeyLine(line) {
   const plain = stripTags(line);
-  return /^message\.service(?:\.[a-z0-9_-]+)+$/i.test(plain);
+  return /^message\.service(?:\.[a-z0-9_-]+)+(?:\.(?=\s*$))?$/i.test(plain);
 }
 
 function isDiscardedServiceLabel(line) {
@@ -1662,7 +1676,8 @@ function normalizeAnnotatedServiceKeys(value) {
 }
 
 function serviceKeyBase(key) {
-  return key.replace(/\.topic$/i, "");
+  const base = key.replace(/\.topic$/i, "");
+  return /^message\.service\.by$/i.test(base) ? `${base}.` : base;
 }
 
 function languageHeader(line) {
@@ -1719,6 +1734,7 @@ function topicKey(key, language) {
 
 function keyLabel(section) {
   const key = section.key;
+  if (/^message\.service\.by\.$/i.test(key)) return "BY · MB3B";
   const match = key.match(/^message\.service\.([a-z]{2,5})\.(\d+)$/i);
   const base = match ? `${match[1]}.${match[2]}` : key.replace(/^.*\.(\d+)$/, "$1");
   return section.language ? `${base} · ${section.language}` : base;
@@ -1778,6 +1794,13 @@ function parseNotifications(text) {
     const nextPlatform = platformHeader(raw);
 
     if (isDiscardedServiceLabel(raw)) {
+      if (/^message\.service\.by\./i.test(key) && body.some((line) => stripTagsWithSpaces(line))) {
+        save();
+        key = "";
+        sectionLanguage = "";
+        sectionTopic = "";
+        body = [];
+      }
       platform = nextPlatform;
       if (key && !body.some((line) => stripTagsWithSpaces(line))) sectionPlatform = platform;
       continue;
@@ -2566,6 +2589,7 @@ function normalizeDocxHtml(html, highlightHints = [], inlineLinkHints = []) {
 
   text = applyDocxInlineLinkHints(text, inlineLinkHints);
   text = applyDocxHighlightButtonHints(text, highlightHints);
+  text = text.replace(/([^\n])(MB6R|MB3B|PC)\s*\n(?=Неразрывные\s+пробелы)/giu, "$1\n$2\n");
   text = separateLanguageHeaders(text);
 
   return normalizeInputText(text).trim();
@@ -2930,7 +2954,9 @@ function lintSource(value, fileIndex) {
   function finishButton() {
     if (!button) return;
     const record = current;
-    if (!button.old && !button.redesign) warn(button.line, "У кнопки нет action-ссылки после Old version, Redesign или Both versions.", record);
+    if (/^message\.service\.by\./i.test(record?.key || "")) {
+      if (!button.byWeb || !button.byMob || !button.byApp) warn(button.line, "Для BY-кнопки нужны ссылки WEB redesign, MOB old и APP.", record);
+    } else if (!button.old && !button.redesign) warn(button.line, "У кнопки нет action-ссылки после Old version, Redesign или Both versions.", record);
     else if (!button.old || !button.redesign) warn(button.line, "Ссылка указана только для одной версии кнопки.", record);
     button = null;
   }
@@ -2958,7 +2984,7 @@ function lintSource(value, fileIndex) {
       } else {
         const occurrence = bodies.filter((item) => item.key === plain).length;
         current = { key: plain, language, line: index + 1, occurrence, content: false, age: false };
-        if (!language) warn(index + 1, "У ключа не указан язык.");
+        if (!language && !/^message\.service\.by\./i.test(plain)) warn(index + 1, "У ключа не указан язык.");
       }
       continue;
     }
@@ -2994,6 +3020,9 @@ function lintSource(value, fileIndex) {
     }
     if (site.marker === "old" || site.marker === "both") button.old = true;
     if (site.marker === "redesign" || site.marker === "both") button.redesign = true;
+    if (site.marker === "byWeb") button.byWeb = true;
+    if (site.marker === "byMob") button.byMob = true;
+    if (site.marker === "byApp") button.byApp = true;
     if (/^http:\/\//i.test(action)) warn(index + 1, "Action-ссылка использует http:// вместо https://.");
     if (/\s/.test(action)) warn(index + 1, "В action-ссылке есть пробелы.");
   }
@@ -3023,6 +3052,19 @@ function renderWarnings() {
 
 function renderCurrentNotification() {
   const section = parsedNotifications[activeNotificationIndex];
+  const isBy = /^message\.service\.by(?:\.|$)/i.test(section?.key || "");
+  document.querySelectorAll(".tab, .result").forEach((item) => {
+    const version = item.dataset.tab || item.dataset.panel;
+    item.hidden = isBy
+      ? !["topic", "pcMb3b", "mobOld", "app"].includes(version)
+      : ["mobOld", "app"].includes(version);
+  });
+  if (document.querySelector(".tab.active")?.hidden) {
+    document.querySelector(".tab.active")?.classList.remove("active");
+    document.querySelector(".result.active")?.classList.remove("active");
+    document.querySelector('.tab[data-tab="topic"]').classList.add("active");
+    document.querySelector('.result[data-panel="topic"]').classList.add("active");
+  }
 
   if (!section) {
     Object.values(outputs).forEach((output) => { output.value = ""; });
@@ -3049,6 +3091,11 @@ function renderCurrentNotification() {
   outputs.pc.value = renderSegments("pc", redesignRenderSegments, renderOptions);
   outputs.pcMb6r.value = renderSegments("pcMb6r", redesignRenderSegments, renderOptions);
   outputs.pcMb3b.value = renderSegments("pcMb3b", redesignRenderSegments, renderOptions);
+  outputs.mobOld.value = isBy ? renderSegments("mobile", extractSegments(bodyForSite(section.body, "byMob"))) : "";
+  outputs.app.value = isBy ? renderSegments("mobile", extractSegments(bodyForSite(section.body, "byApp"))) : "";
+  if (isBy) {
+    outputs.pcMb3b.value = renderSegments("pcMb3b", normalizeRedesignSegments(extractSegments(bodyForSite(section.body, "byWeb"))), renderOptions);
+  }
 
   updatePreview();
 }
@@ -3258,7 +3305,7 @@ function activeNotification() {
 }
 
 function topicKeyFor(section) {
-  return `${serviceKeyBase(section.key)}.topic`;
+  return `${serviceKeyBase(section.key).replace(/\.$/, "")}.topic`;
 }
 
 async function copyTextWithFeedback(button, text) {

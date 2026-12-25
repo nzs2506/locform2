@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>LOCform 3.8.80</title>
+  <title>LOCform 3.8.81</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-  <link rel="stylesheet" href="styles.css?v=3.8.80">
+  <link rel="stylesheet" href="styles.css?v=3.8.81">
 </head>
 <body>
   <div id="authGate" class="auth-backdrop" hidden>
@@ -27,7 +27,7 @@
         <div class="pane-head">
           <div>
             <div class="brand-row">
-              <h1>LOCform 3.8.80</h1>
+              <h1>LOCform 3.8.81</h1>
               <button id="guideBtn" class="guide-button" type="button" aria-haspopup="dialog" aria-controls="guideModal" title="Инструкция">?</button>
             </div>
             <span>Web, Mobile, Redesign, Redesign MB6R, Redesign MB3B</span>
@@ -73,6 +73,8 @@
           <button class="tab" type="button" data-tab="pc">Redesign</button>
           <button class="tab" type="button" data-tab="pcMb6r">Redesign MB6R</button>
           <button class="tab" type="button" data-tab="pcMb3b">Redesign MB3B</button>
+          <button class="tab" type="button" data-tab="mobOld" hidden>Mob Old</button>
+          <button class="tab" type="button" data-tab="app" hidden>App</button>
         </div>
 
         <section class="result active" data-panel="topic">
@@ -125,6 +127,14 @@
           </div>
           <textarea id="pcMb3bOutput" spellcheck="false"></textarea>
         </section>
+        <section class="result" data-panel="mobOld" hidden>
+          <div class="result-head"><h2>Mob Old</h2><button type="button" data-copy="mobOld">Копировать</button></div>
+          <textarea id="mobOldOutput" spellcheck="false"></textarea>
+        </section>
+        <section class="result" data-panel="app" hidden>
+          <div class="result-head"><h2>App</h2><button type="button" data-copy="app">Копировать</button></div>
+          <textarea id="appOutput" spellcheck="false"></textarea>
+        </section>
       </div>
     </section>
 
@@ -158,6 +168,18 @@ Main notification text...</code></pre>
         <p>Если такая фраза есть в topic, в поле Topic появится обычная версия и отдельная версия для <code>redesign</code> с <code>&amp;nbsp;</code>.</p>
 
         <h3>3. Кнопки и версии сайта</h3>
+        <p>Для ключа <code>message.service.by.</code> доступны отдельные выходы: <code>WEB redesign</code> → Redesign MB3B, <code>MOB old</code> → Mob Old, <code>APP</code> → App. После каждого маркера пишите его собственную action-ссылку.</p>
+        <pre><code>message.service.by.topic
+Заголовок
+message.service.by.
+Текст
+Green button: Получить бонус https://image-gallery-s3-stable.mindbox.ru/button.png
+WEB redesign
+/promotions/bonus/676?utm_medium=an...
+MOB old
+{REDESIGN_APP}/promotions/bonus/676?utm_medium=an...
+APP
+/promotions/promotion/676?utm_medium=an...</code></pre>
         <p><code>redesign</code>, <code>new site</code>, <code>new version</code> — ссылка для Redesign. <code>Old version</code> или <code>Old site</code> — ссылка для Web и Mobile. <code>Both versions</code>, <code>Both sites</code>, <code>Both site</code> или <code>обе версии</code> — одна обычная action-ссылка сразу для Redesign, Web и Mobile; для ссылок на картинки этот маркер не используйте.</p>
         <p>Самый понятный формат для скрипта — сначала цвет кнопки, потом фраза в кнопке, потом версия сайта, потом отдельной строкой ссылка. Скобки вокруг ссылки можно ставить: скрипт уберёт внешние <code>(</code> и <code>)</code>.</p>
         <p>Если внутри ссылки случайно стоит пробел перед <code>?</code>, <code>&amp;</code>, <code>=</code> или после них, скрипт уберёт его при сборке кнопки.</p>
@@ -315,6 +337,6 @@ Old version
     </section>
   </div>
 
-  <script src="app.js?v=3.8.80"></script>
+  <script src="app.js?v=3.8.81"></script>
 </body>
 </html>
