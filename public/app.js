@@ -2739,11 +2739,8 @@ function renderSegments(version, segments, options = {}) {
         }
         continue;
       }
-      if (isRedesignVersion && previous?.type === "button" && buttonSegmentHasRedesignImage(version, previous, options)) {
-        const breakHtml = next?.type === "line" && startsWithAgeWarning(next.html)
-          ? "\n\n<br><br>\n\n"
-          : "\n\n<br>\n\n";
-        if (!String(rendered[rendered.length - 1] || "").match(/<br>\s*$/)) rendered.push(breakHtml);
+      if (previous?.type === "button") {
+        if (!String(rendered[rendered.length - 1] || "").match(/<br>\s*$/)) rendered.push("\n\n<br>\n\n");
         continue;
       }
       if (isRedesignVersion && next?.type === "button") {
